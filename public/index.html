@@ -1,0 +1,80 @@
+<!doctype html>
+
+<head>
+	<meta http-equiv="Content-type" content="text/html; charset=utf-8">
+	<title>DHTMLX Gantt - Multi-User Backend Demo</title>
+	<script src="https://cdn.dhtmlx.com/gantt/edge/dhtmlxgantt.js"
+		charset="utf-8"></script>
+	<link rel="stylesheet"
+		href="https://cdn.dhtmlx.com/gantt/edge/dhtmlxgantt.css"
+		type="text/css" charset="utf-8">
+	<style>
+		html,
+		body {
+			margin: 0px;
+			padding: 0px;
+			height: 100%;
+			overflow: hidden;
+		}
+
+		body {
+			display: flex;
+			flex-direction: column;
+			font-family: Arial, sans-serif;
+		}
+		#gantt_here {
+			flex-grow: 1;
+		}
+		.toolbar {
+			padding: 10px;
+			background-color: #f4f4f4;
+			border-bottom: 1px solid #ccc;
+		}
+	</style>
+
+	<script>
+		window.addEventListener("DOMContentLoaded", function () {
+
+			gantt.config.date_format = "%Y-%m-%d %H:%i:%s";
+			const AUTH_TOKEN = "token";
+			const api = `/`;
+			gantt.init('gantt_here');
+
+			fetch(`${api}data`, {
+				method: 'GET',
+				headers: {
+					'Remote-Token': AUTH_TOKEN,
+					'Content-Type': 'application/json'
+				}
+			})
+			.then(response => {
+				return response.json();
+			})
+			.then(data => {
+				gantt.parse(data);
+			})
+			.catch(error => {
+				console.error('There was a problem with the fetch request:', error);
+			});
+
+			const dp = gantt.createDataProcessor({
+				url: `${api}data`,
+				mode: "REST-JSON",
+				headers: {
+					"Remote-Token": AUTH_TOKEN
+				}
+			});
+
+			const { RemoteEvents, remoteUpdates } = gantt.ext.liveUpdates;
+			const remoteEvents = new RemoteEvents(`${api}api/v1`, AUTH_TOKEN);
+			remoteEvents.on(remoteUpdates);
+		});
+	</script>
+</head>
+
+<body>
+	<div class="toolbar">
+			<p>Open this page in two tabas and edit a task - changes will be synchronized between the tabs.</p>
+	</div>
+	<div id="gantt_here" class="dhx_cal_container"></div>
+</body>
